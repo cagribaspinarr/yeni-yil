@@ -9,8 +9,8 @@
 <title>Sana</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2q2 12 14 14-12 2-14 14Q14 18 2 16 14 14 16 2Z' fill='%23e0b872'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="fonts/fontlar.css">
-<link rel="stylesheet" href="style.css?v=3">
-<script type="module" src="js/app.js?v=3"></script>
+<link rel="stylesheet" href="style.css?v=4">
+<script type="module" src="js/app.js?v=4"></script>
 </head>
 <body data-sahne="bekle">
 <canvas id="gokyuzu" aria-hidden="true"></canvas>
@@ -89,15 +89,15 @@
 
   <section class="sahne" id="gok" tabindex="-1">
     <nav class="yildizlar" aria-label="Bölümler">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M24 62L52 22L78 74" vector-effect="non-scaling-stroke"/></svg>
-      <button data-git="mektup" style="left:24%;top:62%"><i></i>Mektup</button>
-      <button data-git="album" style="left:52%;top:22%"><i></i>Albüm</button>
-      <button data-git="zarflar" style="left:78%;top:74%"><i></i>Zarflar</button>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M24 58L52 20L78 70" vector-effect="non-scaling-stroke"/></svg>
+      <button data-git="mektuplar" style="left:24%;top:58%"><i></i>Mektuplar</button>
+      <button data-git="album" style="left:52%;top:20%"><i></i>Albüm</button>
+      <button data-git="zarflar" style="left:78%;top:70%"><i></i>Zarflar</button>
     </nav>
     <div class="gok-orta">
       <p class="soluk">Birlikte geçen zamanımız</p>
       <div class="gecen">
-        <p><b id="g-gun">0</b>gün</p><p><b id="g-saat">0</b>saat</p><p><b id="g-dakika">0</b>dakika</p>
+        <p><b id="g-gun">0</b>gün</p><p><b id="g-saat">0</b>saat</p><p><b id="g-dakika">0</b>dakika</p><p><b id="g-saniye">0</b>saniye</p>
       </div>
     </div>
     <div class="ikili">
@@ -142,11 +142,43 @@
 
   <section class="sahne kaydir" id="zarflar" tabindex="-1">
     <h2>Hangisine ihtiyacın varsa</h2>
-    <div id="zarf-liste"></div>
+    <div class="izgara" id="zarf-liste"></div>
+    <button class="dugme" data-git="gok">Gökyüzüne dön</button>
+  </section>
+
+  <section class="sahne kaydir" id="mektuplar" tabindex="-1">
+    <h2>Mektuplarımız</h2>
+    <div class="izgara" id="mektup-liste"></div>
+    <button class="dugme" data-git="gok">Gökyüzüne dön</button>
+  </section>
+
+  <section class="sahne kaydir" id="ekle" tabindex="-1">
+    <form id="ekle-form" novalidate>
+      <h2 id="ekle-baslik"></h2>
+      <label class="foto-sec" id="foto-alan"><input type="file" id="foto-dosya" accept="image/*"><img id="foto-on" alt="Seçtiğin fotoğraf" hidden><span id="foto-yazi">Fotoğraf seç</span></label>
+      <label class="satir" id="zarf-ad-alan">Zarfın üstünde ne yazsın?<input id="zarf-ad" maxlength="60" autocomplete="off" placeholder="Canın sıkıldığında aç"></label>
+      <label class="kagit cizgili"><span class="gizli" id="metin-etiket"></span><span class="yazi-alani"><textarea id="metin" rows="1" spellcheck="false"></textarea></span></label>
+      <p class="uyari" id="ekle-uyari" role="alert"></p>
+      <div class="ikili-dugme"><button type="button" class="bag" id="vazgec">Vazgeç</button><button class="dugme" id="kaydet"></button></div>
+    </form>
+  </section>
+
+  <section class="sahne kaydir" id="ekler" tabindex="-1">
+    <h2>Eklediklerimiz</h2>
+    <ul id="ek-liste"></ul>
     <button class="dugme" data-git="gok">Gökyüzüne dön</button>
   </section>
 </main>
 
+<button id="menu-ac" class="yuvar" aria-label="Menü" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<dialog id="menu" aria-label="Menü">
+  <button data-ekle="foto">Albüme fotoğraf ekle</button>
+  <button data-ekle="mektup">Yeni mektup yaz</button>
+  <button data-ekle="zarf">Yeni zarf ekle</button>
+  <button id="ekler-ac">Eklediklerimiz</button>
+  <form method="dialog"><button class="soluk">Kapat</button></form>
+</dialog>
+<p id="bildirim" role="status"></p>
 <button id="ses" class="yuvar" aria-label="Müzik" aria-pressed="false" hidden>
   <svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-2.5-2.5A2.5 2.5 0 0 1 9 18Zm10-2a2.5 2.5 0 1 1-2.5-2.5A2.5 2.5 0 0 1 19 16Z"/><path class="cizgi" d="M4 4l16 17"/></svg>
 </button>

@@ -45,12 +45,25 @@ for (const d of dosyalar) {
 const muzikAdi = fs.readdirSync(icerik).find((d) => tur(d)?.startsWith('audio/'));
 const muzik = muzikAdi ? await ekle(path.join(icerik, muzikAdi)) : null;
 
+// Sonradan eklenenlerin anahtarı da bir kez üretilir. Silinirse eklenenler okunamaz.
+const defterYolu = path.join(icerik, 'defter-anahtari.txt');
+if (!fs.existsSync(defterYolu)) {
+  fs.writeFileSync(defterYolu, Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64'));
+}
+// İsteğe bağlı: iki cihaz arasında paylaşım için özel repo ve yalnızca ona yetkili GitHub jetonu.
+const jetonYolu = path.join(icerik, 'jeton.txt');
+const jeton = fs.existsSync(jetonYolu) ? fs.readFileSync(jetonYolu, 'utf8').trim() : '';
+const defter = {
+  anahtar: fs.readFileSync(defterYolu, 'utf8').trim(),
+  uzak: jeton && bilgi.defterRepo ? { repo: bilgi.defterRepo, jeton } : null,
+};
+
 const paket = {
   baslangic: `${bilgi.sevgili}T${bilgi.saat}:00+03:00`,
-  mektup: bilgi.mektup, zarflar: bilgi.zarflar, fotograflar, muzik,
+  mektup: bilgi.mektup, zarflar: bilgi.zarflar, fotograflar, muzik, defter,
 };
 fs.writeFileSync(path.join(veri, 'icerik.bin'), Buffer.concat([
   tuz, await sifrele(anahtar, new TextEncoder().encode(JSON.stringify(paket)))]));
 
-console.log(`${fotograflar.length} fotoğraf, müzik: ${muzikAdi ?? 'yok'}`);
+console.log(`${fotograflar.length} fotoğraf, müzik: ${muzikAdi ?? 'yok'}, paylaşım: ${defter.uzak ? 'açık' : 'kapalı'}`);
 console.log(`Linkin sonuna eklenecek kod: #${kod}`);
