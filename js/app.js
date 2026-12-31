@@ -1,7 +1,7 @@
-import { gecen, kalan, tarihKur, anahtarUret, coz } from './ortak.js?v=4';
-import { gokyuzuKur } from './gokyuzu.js?v=4';
-import { cihazDepo, defterKur } from './defter.js?v=4';
-import { elYazisi } from './elyazisi.js?v=4';
+import { gecen, kalan, tarihKur, anahtarUret, coz } from './ortak.js?v=5';
+import { gokyuzuKur } from './gokyuzu.js?v=5';
+import { bellekDepo, cihazDepo, defterKur } from './defter.js?v=5';
+import { elYazisi } from './elyazisi.js?v=5';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -31,8 +31,8 @@ let icerik, anahtar, defter;
 
 /* ---------- şifreli dosyalar ---------- */
 
-async function indir(ad) {
-  const y = await fetch('veri/' + ad);
+async function indir(ad, secenek) {
+  const y = await fetch('veri/' + ad, secenek);
   if (!y.ok) throw new Error('indirilemedi: ' + ad);
   return new Uint8Array(await y.arrayBuffer());
 }
@@ -56,13 +56,15 @@ let hamIcerik, yanlis = 0;
 
 /** 'tamam' | 'yanlis' | 'baglanti' */
 async function kilidiAc(tarih) {
-  try { hamIcerik ??= await indir('icerik.bin'); } catch { return 'baglanti'; }
+  try { hamIcerik ??= await indir('icerik.bin', { cache: 'no-cache' }) /* adı hep aynı: önbellekteki eski sürüm kullanılmasın */; } catch { return 'baglanti'; }
   try {
     anahtar = await anahtarUret(tarih, linkKodu, hamIcerik.subarray(0, 16));
     icerik = JSON.parse(new TextDecoder().decode(await coz(anahtar, hamIcerik.subarray(16))));
   } catch { return 'yanlis'; }
   depo.koy('kod', linkKodu);
-  defter = await defterKur({ ...icerik.defter, depo: await cihazDepo() });
+  // Defter kurulamazsa bile site açılır; eklenenler o oturumda saklanmaz.
+  try { defter = await defterKur({ ...icerik.defter, depo: await cihazDepo() }); }
+  catch { defter = await defterKur({ anahtar: btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))), depo: bellekDepo() }); }
   hazirla();
   return 'tamam';
 }
@@ -90,7 +92,7 @@ $('#sifre-form').addEventListener('submit', async (e) => {
   const tarih = tarihKur(...kutular.map((k) => k.value));
   if (!tarih) { uyari.textContent = 'Gün, ay ve yılı tam yazar mısın?'; return; }
   dugme.disabled = true;
-  const sonuc = await kilidiAc(tarih);
+  const sonuc = await kilidiAc(tarih).catch(() => 'baglanti');
   dugme.disabled = false;
   if (sonuc === 'tamam') {
     document.activeElement?.blur();

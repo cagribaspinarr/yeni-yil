@@ -1,6 +1,6 @@
 // Sonradan eklenen fotoğraf, mektup ve zarflar.
 // Kayıtlar şifreli olarak cihazda durur; `uzak` verilirse özel bir GitHub reposuyla eşitlenir.
-import { sifrele, coz } from './ortak.js?v=4';
+import { sifrele, coz } from './ortak.js?v=5';
 
 /* Kayıt biçimi: 4 bayt başlık uzunluğu + JSON başlık + (varsa) fotoğraf baytları */
 function paketle(bilgi, ek = new Uint8Array()) {
@@ -38,6 +38,7 @@ export async function cihazDepo() {
       i.onupgradeneeded = () => i.result.createObjectStore('kayitlar', { keyPath: 'id' });
       i.onsuccess = () => tamam(i.result);
       i.onerror = () => hata(i.error);
+      setTimeout(hata, 3000, new Error('zaman aşımı')); // bazı tarayıcılarda hiç yanıt gelmiyor
     });
     const is = (mod, f) => new Promise((tamam, hata) => {
       const t = db.transaction('kayitlar', mod), r = f(t.objectStore('kayitlar'));
