@@ -1,7 +1,7 @@
-import { gecen, kalan, tarihKur, anahtarUret, coz } from './ortak.js?v=6';
-import { gokyuzuKur } from './gokyuzu.js?v=6';
-import { bellekDepo, cihazDepo, defterKur } from './defter.js?v=6';
-import { elYazisi } from './elyazisi.js?v=6';
+import { gecen, kalan, tarihKur, anahtarUret, coz } from './ortak.js?v=7';
+import { gokyuzuKur } from './gokyuzu.js?v=7';
+import { bellekDepo, cihazDepo, defterKur } from './defter.js?v=7';
+import { elYazisi } from './elyazisi.js?v=7';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -14,7 +14,7 @@ const deneme = yerel && new URLSearchParams(location.search).get('simdi');
 const saatFarki = deneme ? Date.parse(deneme + '+03:00') - Date.now() : 0;
 const simdi = () => Date.now() + saatFarki;
 // Gece yarısı kilidi. true: geri sayım bitmeden şifre girilemez.
-const KILIT = false;
+const KILIT = true;
 // ?onizle ile açılırsa gece yarısı kilidi beklenmez.
 const onizleme = new URLSearchParams(location.search).has('onizle');
 const kilitli = () => KILIT && !onizleme && kalan(simdi()) !== null;

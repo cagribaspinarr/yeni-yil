@@ -1,6 +1,6 @@
 // Sonradan eklenen fotoğraf, mektup ve zarflar.
 // Kayıtlar şifreli olarak cihazda durur; `uzak` verilirse özel bir GitHub reposuyla eşitlenir.
-import { sifrele, coz } from './ortak.js?v=6';
+import { sifrele, coz } from './ortak.js?v=7';
 
 /* Kayıt biçimi: 4 bayt başlık uzunluğu + JSON başlık + (varsa) fotoğraf baytları */
 function paketle(bilgi, ek = new Uint8Array()) {
