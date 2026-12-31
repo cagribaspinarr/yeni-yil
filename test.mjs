@@ -1,12 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { HEDEF, gunFarki, kalan, tarihKur, anahtarUret, coz } from './js/ortak.js';
+import { HEDEF, gecen, kalan, tarihKur, anahtarUret, coz } from './js/ortak.js';
 
-test('gün sayısı Türkiye gece yarısında artar', () => {
-  assert.equal(gunFarki('2026-12-31', HEDEF - 1000), 0);
-  assert.equal(gunFarki('2026-12-31', HEDEF), 1);
-  assert.equal(gunFarki('2024-02-28', Date.parse('2024-03-01T12:00:00+03:00')), 2);
+test('ilişki süresi gün, saat ve dakika olarak sayılır', () => {
+  const b = '2026-12-01T10:30:00+03:00';
+  assert.deepEqual(gecen(b, Date.parse(b) + 59999), { gun: 0, saat: 0, dakika: 0 });
+  assert.deepEqual(gecen(b, Date.parse('2026-12-02T10:29:00+03:00')), { gun: 0, saat: 23, dakika: 59 });
+  assert.deepEqual(gecen(b, HEDEF), { gun: 30, saat: 13, dakika: 30 });
+  assert.deepEqual(gecen(b, 0), { gun: 0, saat: 0, dakika: 0 });
 });
 
 test('geri sayım', () => {
@@ -43,7 +45,7 @@ test('şifreli içerik yalnızca doğru tarih ve kodla açılır, düz metin sı
     ...fs.readdirSync(new URL('veri', import.meta.url)).map((d) => 'veri/' + d)];
   for (const d of acik) {
     const b = oku(d);
-    for (const gizli of [bilgi.sevgili, bilgi.konusma, kod, bilgi.mektup.paragraflar[0]]) {
+    for (const gizli of [bilgi.sevgili, kod, bilgi.mektup.paragraflar[0]]) {
       assert.ok(!b.includes(gizli), `${d} içinde gizli bilgi var`);
     }
   }

@@ -1,11 +1,9 @@
 // Tarayıcı ve Node tarafının birlikte kullandığı işlevler.
 export const HEDEF = Date.parse('2027-01-01T00:00:00+03:00');
-const GUN = 86400000;
-const TURKIYE = 3 * 3600000;
-
-/** Türkiye takvimine göre "YYYY-AA-GG" gününden bu yana geçen gün. */
-export function gunFarki(baslangic, simdi) {
-  return Math.floor((simdi + TURKIYE) / GUN) - Date.parse(baslangic + 'T00:00:00Z') / GUN;
+/** Başlangıçtan bu yana geçen tam gün, saat ve dakika. */
+export function gecen(baslangic, simdi) {
+  const dk = Math.max(0, Math.floor((simdi - Date.parse(baslangic)) / 60000));
+  return { gun: Math.floor(dk / 1440), saat: Math.floor(dk / 60) % 24, dakika: dk % 60 };
 }
 
 /** Kalan süre "SS:DD:ss" olarak; bir günden fazlaysa saat 24'ü aşar. Süre dolduysa null. */

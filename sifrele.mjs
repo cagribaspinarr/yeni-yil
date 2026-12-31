@@ -13,9 +13,8 @@ const TUR = {
 const tur = (ad) => TUR[path.extname(ad).toLowerCase()];
 
 const bilgi = JSON.parse(fs.readFileSync(path.join(icerik, 'icerik.json'), 'utf8'));
-for (const alan of ['konusma', 'sevgili']) {
-  if (!/^\d{4}-\d\d-\d\d$/.test(bilgi[alan])) throw new Error(`${alan} tarihi YYYY-AA-GG biçiminde olmalı`);
-}
+if (!/^\d{4}-\d\d-\d\d$/.test(bilgi.sevgili)) throw new Error('sevgili tarihi YYYY-AA-GG biçiminde olmalı');
+if (!/^\d\d:\d\d$/.test(bilgi.saat)) throw new Error('saat SS:DD biçiminde olmalı');
 
 // Link kodu bir kez üretilir. Dosya silinirse eski link çalışmaz.
 const kodYolu = path.join(icerik, 'link-kodu.txt');
@@ -47,7 +46,7 @@ const muzikAdi = fs.readdirSync(icerik).find((d) => tur(d)?.startsWith('audio/')
 const muzik = muzikAdi ? await ekle(path.join(icerik, muzikAdi)) : null;
 
 const paket = {
-  konusma: bilgi.konusma, sevgili: bilgi.sevgili,
+  baslangic: `${bilgi.sevgili}T${bilgi.saat}:00+03:00`,
   mektup: bilgi.mektup, zarflar: bilgi.zarflar, fotograflar, muzik,
 };
 fs.writeFileSync(path.join(veri, 'icerik.bin'), Buffer.concat([

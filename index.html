@@ -28,7 +28,13 @@
   <section class="sahne" id="bekle"><p class="soluk">Bir saniye…</p></section>
 
   <section class="sahne" id="sifre" tabindex="-1">
+    <div class="kilit" id="kilit">
+      <p class="soluk">Yeni yıla kalan</p>
+      <p class="sayac" id="sayac"></p>
+      <p class="soluk">Gece yarısı burada ol.</p>
+    </div>
     <form id="sifre-form" novalidate>
+      <p class="mutlu">Mutlu yıllar</p>
       <h1>Bizim günümüz ne zamandı?</h1>
       <div class="tarih">
         <label>Gün<input id="gun" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="00"></label>
@@ -60,15 +66,7 @@
     </div>
     <p class="z-yazi" id="z-yazi">Dokun</p>
     <button class="bag" id="atla">Gökyüzüne geç</button>
-    <div class="alt gec" id="zarf-alt"><button class="dugme" data-git="gece">Devam</button></div>
-  </section>
-
-  <section class="sahne" id="gece" tabindex="-1">
-    <div class="orta ust">
-      <p class="sayac-ust soluk">2027’ye kalan</p>
-      <p class="sayac"></p>
-    </div>
-    <div class="alt"><button class="dugme" data-git="album">Devam</button></div>
+    <div class="alt gec" id="zarf-alt"><button class="dugme" data-git="album">Devam</button></div>
   </section>
 
   <section class="sahne" id="album" tabindex="-1">
@@ -81,15 +79,7 @@
       <span id="foto-sira" class="soluk"></span>
       <button class="yuvar" id="ileri" aria-label="Sonraki fotoğraf"><svg viewBox="0 0 24 24"><path d="M9.5 5l7 7-7 7"/></svg></button>
     </div>
-    <div class="alt"><button class="dugme donus" data-git="gunler"></button></div>
-  </section>
-
-  <section class="sahne" id="gunler" tabindex="-1">
-    <div class="orta">
-      <p class="gun"><b data-gun="konusma">0</b><span>gündür konuşuyoruz</span></p>
-      <p class="gun"><b data-gun="sevgili">0</b><span>gündür sevgiliyiz</span></p>
-    </div>
-    <div class="alt"><button class="dugme" data-git="mektup">Mektubunu aç</button></div>
+    <div class="alt"><button class="dugme donus" data-git="mektup"></button></div>
   </section>
 
   <section class="sahne kaydir" id="mektup" tabindex="-1">
@@ -105,10 +95,47 @@
       <button data-git="zarflar" style="left:78%;top:74%"><i></i>Zarflar</button>
     </nav>
     <div class="gok-orta">
-      <p class="sayac-ust soluk">2027’ye kalan</p>
-      <p class="sayac"></p>
-      <p class="gun-satir"><b data-gun="konusma">0</b> gündür konuşuyoruz</p>
-      <p class="gun-satir"><b data-gun="sevgili">0</b> gündür sevgiliyiz</p>
+      <p class="soluk">Birlikte geçen zamanımız</p>
+      <div class="gecen">
+        <p><b id="g-gun">0</b>gün</p><p><b id="g-saat">0</b>saat</p><p><b id="g-dakika">0</b>dakika</p>
+      </div>
+    </div>
+    <div class="ikili">
+      <p id="balon" role="status"></p>
+      <button data-soz="Seni çok seviyorum" aria-label="Erkek figür">
+        <svg viewBox="0 0 80 156" aria-hidden="true">
+          <path d="M33 96v47M47 96v47" stroke="#7384b8" stroke-width="12"/>
+          <path d="M24 149q0-7 9-7h6v7ZM41 149v-7h6q9 0 9 7Z" fill="#f1ece4"/>
+          <path d="M24 60L15 100" stroke="#41558f" stroke-width="10" stroke-linecap="round"/><circle cx="14" cy="106" r="5" fill="#e9b996"/>
+          <path d="M22 62q1-9 12-10h12q11 1 12 10l-1 40H23Z" fill="#4a60a0"/>
+          <path d="M57 61L73 94" stroke="#41558f" stroke-width="10" stroke-linecap="round"/><circle cx="77" cy="101" r="5" fill="#e9b996"/>
+          <path d="M33 52h14l-7 9Z" fill="#dfa985"/><path d="M40 60v22" stroke="#cfd6ea" stroke-width="1.4"/><path d="M32 53l8 9 8-9" stroke="#2c3a6b" stroke-width="3" fill="none"/>
+          <circle cx="26" cy="32" r="3" fill="#dfa985"/><circle cx="54" cy="32" r="3" fill="#dfa985"/>
+          <path d="M26 26q0-12 14-12t14 12v10q0 15-14 16-14-1-14-16Z" fill="#efc3a1"/>
+          <path d="M26 33q3 6 7 6 7-3 14 0 4 0 7-6v4q0 14-14 15-14-1-14-15Z" fill="#8a5d43" opacity=".75"/>
+          <path d="M36 43q4 3 8 0" stroke="#f6dccb" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <circle cx="34.500" cy="31" r="1.600" fill="#33232a"/><circle cx="45.500" cy="31" r="1.600" fill="#33232a"/>
+          <path d="M24 30q-3-14 6-19 9-6 19-3 9 3 7 22-3-3-4-9-10 1-18-3-7 3-8 12Z" fill="#6d4633"/>
+        </svg>
+      </button>
+      <button data-soz="Seni hep yanımda istiyorum" aria-label="Kız figür">
+        <svg viewBox="0 0 80 156" aria-hidden="true">
+          <path d="M24 42q-1-23 16-23t16 23q1 26 7 45-11 6-23 5-12 1-23-5 6-19 7-45Z" fill="#5b3532"/>
+          <path d="M35 100v42M46 100v42" stroke="#e2d5c6" stroke-width="10.500"/>
+          <path d="M27 149q0-9 8-10h5v10ZM41 149v-10h5q8 1 8 10Z" fill="#6b4236"/>
+          <path d="M55 68L65 101" stroke="#80503e" stroke-width="9" stroke-linecap="round"/><circle cx="67" cy="107" r="4.500" fill="#f0c6a8"/>
+          <path d="M25 69q1-9 11-10h8q10 1 11 10l1 35H24Z" fill="#96604a"/>
+          <path d="M35 59h10l-1 45h-8Z" fill="#f4ead9"/><path d="M35 59l-5 9 6 5M45 59l5 9-6 5" stroke="#6f4434" stroke-width="2" fill="none"/>
+          <path d="M26 68L8 96" stroke="#80503e" stroke-width="9" stroke-linecap="round"/><circle cx="3" cy="101" r="4.500" fill="#f0c6a8"/>
+          <path d="M36 53h8v7l-4 4-4-4Z" fill="#e2ae8d"/>
+          <path d="M27.500 38q0-13 12.500-13t12.500 13v4q0 13-12.500 14Q27.500 55 27.500 42Z" fill="#f5d0b4"/>
+          <circle cx="35" cy="41.500" r="1.600" fill="#33232a"/><circle cx="45" cy="41.500" r="1.600" fill="#33232a"/>
+          <circle cx="32" cy="46" r="2.400" fill="#e59a92" opacity=".6"/><circle cx="48" cy="46" r="2.400" fill="#e59a92" opacity=".6"/>
+          <path d="M36.500 48q3.500 3 7 0" stroke="#b9545a" stroke-width="1.700" fill="none" stroke-linecap="round"/>
+          <path d="M26 46q-2-24 14-24t14 24q-3-4-5-13-6-1-10-6-3 6-9 8-2 5-4 11Z" fill="#6b403a"/>
+          <path d="M27 58q-4 14-5 27M53 58q4 14 5 27" stroke="#6b403a" stroke-width="5" fill="none" stroke-linecap="round"/>
+        </svg>
+      </button>
     </div>
     <button class="bag" id="bastan">Baştan izle</button>
   </section>
@@ -120,7 +147,6 @@
   </section>
 </main>
 
-<p id="kutlama" role="status"></p>
 <button id="ses" class="yuvar" aria-label="Müzik" aria-pressed="false" hidden>
   <svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-2.5-2.5A2.5 2.5 0 0 1 9 18Zm10-2a2.5 2.5 0 1 1-2.5-2.5A2.5 2.5 0 0 1 19 16Z"/><path class="cizgi" d="M4 4l16 17"/></svg>
 </button>

@@ -1,4 +1,4 @@
-import { gunFarki, kalan, tarihKur, anahtarUret, coz } from './ortak.js';
+import { gecen, kalan, tarihKur, anahtarUret, coz } from './ortak.js';
 import { gokyuzuKur } from './gokyuzu.js';
 
 const $ = (s) => document.querySelector(s);
@@ -11,6 +11,9 @@ const yerel = ['localhost', '127.0.0.1'].includes(location.hostname);
 const deneme = yerel && new URLSearchParams(location.search).get('simdi');
 const saatFarki = deneme ? Date.parse(deneme + '+03:00') - Date.now() : 0;
 const simdi = () => Date.now() + saatFarki;
+// ?onizle ile açılırsa gece yarısı kilidi beklenmez.
+const onizleme = new URLSearchParams(location.search).has('onizle');
+const kilitli = () => !onizleme && kalan(simdi()) !== null;
 
 const depo = {
   al(k) { try { return localStorage.getItem('yb-' + k); } catch { return null; } },
@@ -73,6 +76,7 @@ kutular.forEach((k, i) => {
 
 $('#sifre-form').addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (kilitli()) return;
   const uyari = $('#uyari'), dugme = $('#sifre-ac');
   uyari.textContent = '';
   if (linkKodu.length !== 22) {
@@ -165,16 +169,14 @@ $$('[data-git]').forEach((d) => d.addEventListener('click', () => {
 }));
 
 const girisler = {
-  sifre() { if (matchMedia('(pointer: fine)').matches) setTimeout(() => $('#gun').focus(), 600); },
-  album() { $('.donus').textContent = hikaye ? 'Devam' : 'Gökyüzüne dön'; fotoGoster(0, true); },
-  gunler: gunleriSay,
+  album() { $('.donus').textContent = hikaye ? 'Mektubunu aç' : 'Gökyüzüne dön'; fotoGoster(0, true); },
   mektup: mektubuYaz,
 };
 
 function hikayeBaslat() {
   hikaye = true;
   const z = $('#zarf');
-  z.classList.remove('acildi', 'dagildi');
+  z.classList.remove('acildi', 'soluyor', 'dagildi');
   $('#sacilan').replaceChildren();
   goster('zarf');
 }
@@ -230,12 +232,14 @@ $('#zarf-ac').addEventListener('click', async () => {
   });
   $('#sacilan').replaceChildren(...kartlar);
   await Promise.allSettled(kartlar.map((k) => k.firstChild.decode()));
-  for (const k of kartlar) {
+  for (const [i, k] of kartlar.entries()) {
+    if (i === 1) z.classList.add('soluyor');
     k.getBoundingClientRect();
     k.classList.add('ucus');
     await bekle(420);
   }
-  await bekle(1300);
+  z.classList.add('soluyor');
+  await bekle(2200);
   z.classList.add('dagildi');
 });
 
@@ -280,22 +284,6 @@ addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight') ileri();
   if (e.key === 'ArrowLeft') geri();
 });
-
-/* ---------- günler ---------- */
-
-const gunSayisi = (ad) => gunFarki(icerik[ad], simdi());
-let gunAkiyor = false;
-function gunleriSay() {
-  if (azHareket) return;
-  gunAkiyor = true;
-  const bas = performance.now() + 900;
-  const adim = (t) => {
-    const p = Math.min(1, Math.max(0, (t - bas) / 3200)), e = 1 - (1 - p) ** 3;
-    $$('#gunler [data-gun]').forEach((b) => { b.textContent = Math.round(gunSayisi(b.dataset.gun) * e); });
-    if (p < 1 && sahne === 'gunler') requestAnimationFrame(adim); else gunAkiyor = false;
-  };
-  adim(0);
-}
 
 /* ---------- mektup ---------- */
 
@@ -345,34 +333,38 @@ function zarflariKur() {
 }
 $('#not').addEventListener('close', saatVurusu);
 
-/* ---------- saat ve kutlama ---------- */
+/* ---------- figürler ---------- */
 
-let kutlandi = false, kutlamaSonu = 0;
+let balonSuresi;
+$$('[data-soz]').forEach((d, i) => d.addEventListener('click', () => {
+  const b = $('#balon');
+  b.textContent = d.dataset.soz;
+  b.style.setProperty('--uc', `${(i ? 1 : -1) * d.offsetWidth / 2}px`);
+  b.classList.add('gor');
+  clearTimeout(balonSuresi);
+  balonSuresi = setTimeout(() => b.classList.remove('gor'), 6000);
+}));
+
+/* ---------- saat ve havai fişek ---------- */
+
+let kilitVardi = false, kutlamaSonu = 0, gokGoruldu = false;
 function saatVurusu() {
-  if (!icerik) return;
-  const k = kalan(simdi());
-  document.body.classList.toggle('yeni', !k);
-  $$('.sayac-ust').forEach((e) => { yaz(e, k ? '2027’ye kalan' : '2027'); });
-  $$('.sayac').forEach((e) => { yaz(e, k ?? 'Mutlu yıllar'); });
-  $$('[data-gun]').forEach((b) => {
-    if (gunAkiyor && b.closest('#gunler')) return;
-    yaz(b, String(gunSayisi(b.dataset.gun)));
-  });
+  const kilit = kilitli();
+  $('#sifre').classList.toggle('kilitli', kilit);
+  if (kilit) yaz($('#sayac'), kalan(simdi()));
+  if (kilitVardi && !kilit) kutlamaSonu = Date.now() + 60000; // tam gece yarısı
+  kilitVardi = kilit;
 
-  // Okurken ya da zarf açılmadan kutlama başlamaz, sonraki sahneyi bekler.
-  const mesgul = ['bekle', 'sifre', 'zarf', 'mektup'].includes(sahne) || $('#not').open;
-  if (!k && !kutlandi && !mesgul) {
-    kutlandi = true;
-    kutlamaSonu = Date.now() + 45000;
-    if (sahne !== 'gece' && sahne !== 'gok') {
-      const b = $('#kutlama');
-      b.textContent = 'Mutlu yıllar';
-      b.classList.add('gor');
-      setTimeout(() => b.classList.remove('gor'), 7000);
-    }
+  if (icerik) {
+    const g = gecen(icerik.baslangic, simdi());
+    for (const ad of ['gun', 'saat', 'dakika']) yaz($('#g-' + ad), String(g[ad]));
   }
-  const gece = sahne === 'gece' || sahne === 'gok';
-  gok.modAyarla(mesgul ? 'kapali' : Date.now() < kutlamaSonu ? 'kutlama' : gece ? 'sakin' : 'kapali');
+  if (sahne === 'gok' && !gokGoruldu) {
+    gokGoruldu = true;
+    kutlamaSonu = Date.now() + 25000;
+  }
+  const gece = (sahne === 'gok' || sahne === 'sifre') && !$('#not').open;
+  gok.modAyarla(!gece ? 'kapali' : Date.now() < kutlamaSonu ? 'kutlama' : 'sakin');
 }
 function yaz(el, metin) { if (el.textContent !== metin) el.textContent = metin; }
 
@@ -392,5 +384,5 @@ function hazirla() {
 
 setInterval(saatVurusu, 250);
 const kayitli = depo.al('tarih');
-if (kayitli && linkKodu && await kilidiAc(kayitli) === 'tamam') ilkSahne();
+if (!kilitli() && kayitli && linkKodu && await kilidiAc(kayitli) === 'tamam') ilkSahne();
 else goster('sifre');
