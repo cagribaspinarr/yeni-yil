@@ -1,5 +1,5 @@
-import { gecen, kalan, tarihKur, anahtarUret, coz } from './ortak.js';
-import { gokyuzuKur } from './gokyuzu.js';
+import { gecen, kalan, tarihKur, anahtarUret, coz } from './ortak.js?v=3';
+import { gokyuzuKur } from './gokyuzu.js?v=3';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -11,9 +11,11 @@ const yerel = ['localhost', '127.0.0.1'].includes(location.hostname);
 const deneme = yerel && new URLSearchParams(location.search).get('simdi');
 const saatFarki = deneme ? Date.parse(deneme + '+03:00') - Date.now() : 0;
 const simdi = () => Date.now() + saatFarki;
+// Gece yarısı kilidi. true: geri sayım bitmeden şifre girilemez.
+const KILIT = false;
 // ?onizle ile açılırsa gece yarısı kilidi beklenmez.
 const onizleme = new URLSearchParams(location.search).has('onizle');
-const kilitli = () => !onizleme && kalan(simdi()) !== null;
+const kilitli = () => KILIT && !onizleme && kalan(simdi()) !== null;
 
 const depo = {
   al(k) { try { return localStorage.getItem('yb-' + k); } catch { return null; } },
