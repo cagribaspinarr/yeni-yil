@@ -42,6 +42,10 @@ for (const d of dosyalar) {
   if (!tur(d)?.startsWith('image/')) { console.warn(`Atlandı, desteklenmeyen tür: ${d}`); continue; }
   fotograflar.push({ ...await ekle(path.join(icerik, 'foto', d)), not: notlar[path.parse(d).name] ?? '' });
 }
+const fotoMektuplar = [];
+for (const m of bilgi.fotoMektuplar ?? []) {
+  fotoMektuplar.push({ ad: m.ad, resim: await ekle(path.join(icerik, 'mektup', m.dosya)) });
+}
 const muzikAdi = fs.readdirSync(icerik).find((d) => tur(d)?.startsWith('audio/'));
 const muzik = muzikAdi ? await ekle(path.join(icerik, muzikAdi)) : null;
 
@@ -60,7 +64,7 @@ const defter = {
 
 const paket = {
   baslangic: `${bilgi.sevgili}T${bilgi.saat}:00+03:00`,
-  mektup: bilgi.mektup, zarflar: bilgi.zarflar, fotograflar, muzik, defter,
+  mektup: bilgi.mektup, fotoMektuplar, zarflar: bilgi.zarflar, fotograflar, muzik, defter,
 };
 fs.writeFileSync(path.join(veri, 'icerik.bin'), Buffer.concat([
   tuz, await sifrele(anahtar, new TextEncoder().encode(JSON.stringify(paket)))]));

@@ -1,7 +1,7 @@
-import { gecen, kalan, tarihKur, anahtarUret, coz } from './ortak.js?v=5';
-import { gokyuzuKur } from './gokyuzu.js?v=5';
-import { bellekDepo, cihazDepo, defterKur } from './defter.js?v=5';
-import { elYazisi } from './elyazisi.js?v=5';
+import { gecen, kalan, tarihKur, anahtarUret, coz } from './ortak.js?v=6';
+import { gokyuzuKur } from './gokyuzu.js?v=6';
+import { bellekDepo, cihazDepo, defterKur } from './defter.js?v=6';
+import { elYazisi } from './elyazisi.js?v=6';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -307,12 +307,20 @@ addEventListener('keydown', (e) => {
 let mektupSira = 0, acikMektup;
 async function mektubuYaz() {
   const bu = ++mektupSira, m = acikMektup;
-  const satirlar = [m.baslik, ...m.paragraflar, m.imza].filter(Boolean).map((yazi) => {
+  $('#kagit').classList.toggle('resimli', Boolean(m.resim));
+  const satirlar = (m.resim ? [m.ad] : [m.baslik, ...m.paragraflar, m.imza]).filter(Boolean).map((yazi) => {
     const p = document.createElement('p');
     p.textContent = yazi;
     return p;
   });
   if (m.imza) satirlar.at(-1).className = 'imza';
+  if (m.resim) {
+    const img = new Image();
+    img.alt = `${m.ad}: el yazısı mektubun fotoğrafı`;
+    satirlar[0].replaceChildren(img);
+    dosyaAc(m.resim).then((a) => { img.src = a; })
+      .catch(() => { satirlar[0].textContent = 'Mektup yüklenemedi. Biraz sonra yeniden aç.'; });
+  }
   $('#kagit').replaceChildren(...satirlar);
   $('#mektup-kapat').classList.remove('gor');
   await bekle(1300);
@@ -335,16 +343,6 @@ const ZARF = `<svg viewBox="0 0 170 112" aria-hidden="true"><rect width="170" he
 <path d="M3 0H167Q171 0 168 4L93 63Q85 69 77 63L2 4Q-1 0 3 0Z" fill="#f8eedd" stroke="#dcc8ab"/>
 <circle cx="85" cy="62" r="13" fill="#b87278"/><path d="M85 69C78 64 78 57 82 57q2 0 3 3 1-3 3-3c4 0 4 7-3 12Z" fill="#f0cfc6"/></svg>`;
 
-const EKLE = '<svg viewBox="0 0 170 112" aria-hidden="true"><rect x="1" y="1" width="168" height="110" rx="4" stroke-dasharray="5 6"/><path d="M85 42v28M71 56h28"/></svg>';
-function yeniDugmesi(yazi, tur) {
-  const d = document.createElement('button');
-  d.className = 'yeni';
-  d.innerHTML = EKLE;
-  d.append(yazi);
-  d.addEventListener('click', () => ekleAc(tur));
-  return d;
-}
-
 function zarflariKur() {
   $('#zarf-liste').replaceChildren(...[...icerik.zarflar, ...defter.liste('zarf')].map((z) => {
     const d = document.createElement('button');
@@ -356,23 +354,30 @@ function zarflariKur() {
       $('#not').showModal();
     });
     return d;
-  }), yeniDugmesi('Yeni zarf ekle', 'zarf'));
+  }));
 }
 
 const gunYaz = (z) => new Date(z).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 function mektuplariKur() {
   const hepsi = [
-    { ...icerik.mektup, ad: 'İlk mektup' },
+    ...(icerik.fotoMektuplar ?? []),
+    icerik.mektup,
     ...defter.liste('mektup').map((k) => ({ paragraflar: k.metin.split(/\n+/), ad: gunYaz(k.zaman) })),
   ];
   $('#mektup-liste').replaceChildren(...hepsi.map((m) => {
     const d = document.createElement('button'), y = document.createElement('span');
     y.className = 'yaprak';
-    y.textContent = [m.baslik, ...m.paragraflar].filter(Boolean).join(' ').slice(0, 110);
+    if (m.resim) {
+      const img = new Image();
+      img.alt = '';
+      dosyaAc(m.resim).then((a) => { img.src = a; }).catch(() => {});
+      y.classList.add('resimli');
+      y.append(img);
+    } else y.textContent = [m.baslik, ...m.paragraflar].filter(Boolean).join(' ').slice(0, 110);
     d.append(y, m.ad);
     d.addEventListener('click', () => { acikMektup = m; goster('mektup'); });
     return d;
-  }), yeniDugmesi('Yeni mektup yaz', 'mektup'));
+  }));
 }
 $('#not').addEventListener('close', saatVurusu);
 
